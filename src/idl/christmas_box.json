@@ -1,0 +1,304 @@
+{
+  "address": "BDXpeUsLi2xRcTeuKS9ZeZVKQVKZWYsVQCh1sPxPGSQ9",
+  "metadata": {
+    "name": "christmas_box",
+    "version": "0.1.0",
+    "spec": "0.1.0",
+    "description": "Created with Anchor"
+  },
+  "instructions": [
+    {
+      "name": "cancel_box",
+      "discriminator": [
+        186,
+        48,
+        212,
+        103,
+        131,
+        183,
+        42,
+        54
+      ],
+      "accounts": [
+        {
+          "name": "sender",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "christmas_box"
+          ]
+        },
+        {
+          "name": "christmas_box",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  114,
+                  105,
+                  115,
+                  116,
+                  109,
+                  97,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "christmas_box.box_id",
+                "account": "ChristmasBox"
+              },
+              {
+                "kind": "account",
+                "path": "sender"
+              },
+              {
+                "kind": "account",
+                "path": "christmas_box.recipient",
+                "account": "ChristmasBox"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "create_box",
+      "discriminator": [
+        108,
+        200,
+        91,
+        3,
+        44,
+        99,
+        31,
+        27
+      ],
+      "accounts": [
+        {
+          "name": "sender",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "recipient"
+        },
+        {
+          "name": "christmas_box",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  114,
+                  105,
+                  115,
+                  116,
+                  109,
+                  97,
+                  115
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "box_id"
+              },
+              {
+                "kind": "account",
+                "path": "sender"
+              },
+              {
+                "kind": "account",
+                "path": "recipient"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "box_id",
+          "type": "u64"
+        },
+        {
+          "name": "amount",
+          "type": "u64"
+        },
+        {
+          "name": "unlock_time",
+          "type": "i64"
+        }
+      ]
+    },
+    {
+      "name": "open_box",
+      "discriminator": [
+        225,
+        220,
+        10,
+        104,
+        173,
+        151,
+        214,
+        199
+      ],
+      "accounts": [
+        {
+          "name": "recipient",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "christmas_box"
+          ]
+        },
+        {
+          "name": "christmas_box",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  104,
+                  114,
+                  105,
+                  115,
+                  116,
+                  109,
+                  97,
+                  115
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "christmas_box.box_id",
+                "account": "ChristmasBox"
+              },
+              {
+                "kind": "account",
+                "path": "christmas_box.sender",
+                "account": "ChristmasBox"
+              },
+              {
+                "kind": "account",
+                "path": "recipient"
+              }
+            ]
+          }
+        }
+      ],
+      "args": []
+    }
+  ],
+  "accounts": [
+    {
+      "name": "ChristmasBox",
+      "discriminator": [
+        4,
+        131,
+        224,
+        67,
+        112,
+        169,
+        251,
+        53
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "NonZeroAmount",
+      "msg": "Amount must be greater than zero"
+    },
+    {
+      "code": 6001,
+      "name": "InvalidUnlockTime",
+      "msg": "Unlock time must exceed current time"
+    },
+    {
+      "code": 6002,
+      "name": "WrongRecipient",
+      "msg": "Wrong Recipient"
+    },
+    {
+      "code": 6003,
+      "name": "StillLocked",
+      "msg": "Christmas box still locked"
+    },
+    {
+      "code": 6004,
+      "name": "WrongSender",
+      "msg": "Wrong Sender Address"
+    },
+    {
+      "code": 6005,
+      "name": "AlreadyUnlocked",
+      "msg": "Christmas box already unlocked"
+    }
+  ],
+  "types": [
+    {
+      "name": "ChristmasBox",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "sender",
+            "type": "pubkey"
+          },
+          {
+            "name": "recipient",
+            "type": "pubkey"
+          },
+          {
+            "name": "box_id",
+            "type": "u64"
+          },
+          {
+            "name": "amount",
+            "type": "u64"
+          },
+          {
+            "name": "unlock_time",
+            "type": "i64"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "COUNTER_SEED",
+      "type": "bytes",
+      "value": "[99, 111, 117, 110, 116, 101, 114]"
+    },
+    {
+      "name": "HELLO_WORLD_LAMPORTS",
+      "type": "u64",
+      "value": "1"
+    },
+    {
+      "name": "MAX_COUNT",
+      "type": "u64",
+      "value": "10"
+    }
+  ]
+}
