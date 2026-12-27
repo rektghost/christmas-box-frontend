@@ -22,10 +22,15 @@ export function BoxDashboard() {
   const [tab, setTab] = useState<Kind>("incoming");
   const [signature, setSignature] = useState("");
   const [failure, setFailure] = useState("");
-  const [now, setNow] = useState(() => Date.now());
+  const [now, setNow] = useState<number | null>(null);
 
   useEffect(() => {
-    const t = setInterval(() => setNow(Date.now()), 1000);
+    setNow(Date.now());
+
+    const t = setInterval(() => {
+      setNow(Date.now());
+    }, 1000);
+
     return () => clearInterval(t);
   }, []);
 
@@ -56,8 +61,7 @@ export function BoxDashboard() {
       <div className="mt-4 grid grid-cols-2 gap-2">
         {(["incoming", "outgoing"] as const).map((k) => (
           <button key={k} onClick={() => setTab(k)} aria-pressed={tab === k}
-            className={`rounded-xl px-3 py-3 text-sm font-semibold ${
-              tab === k ? "bg-[#17152B] text-white" : "bg-[#F1F0F7] text-[#17152B]"}`}>
+            className={`rounded-xl px-3 py-3 text-sm font-semibold ${tab === k ? "bg-[#17152B] text-white" : "bg-[#F1F0F7] text-[#17152B]"}`}>
             {k === "incoming" ? `For me (${incoming.length})` : `Sent (${outgoing.length})`}
           </button>
         ))}
@@ -78,16 +82,16 @@ export function BoxDashboard() {
         <p className="py-16 text-center text-[#5F5C73]">
           {!connected ? "Connect your wallet to see your boxes."
             : loading ? "Looking for your boxes..."
-            : tab === "incoming" ? "No gifts for you yet." : "You haven’t sent a box yet."}
+              : tab === "incoming" ? "No gifts for you yet." : "You haven’t sent a box yet."}
         </p>
       ) : (
         <ul className="mt-2 divide-y divide-[#E4E2EE]">
           {gifts.map((gift) => {
             const id = gift.publicKey.toBase58();
             const unlock = Number(gift.account.unlockTime.toString());
-            const left = Math.max(0, unlock - Math.floor(now / 1000));
+            const left = now === null ? 0 : Math.max(0, unlock - Math.floor(now / 1000));
             const other = (tab === "incoming" ? gift.account.sender : gift.account.recipient).toBase58();
-            const allowed = tab === "incoming" ? left === 0 : left > 0;
+            const allowed = now !== null && (tab === "incoming" ? left === 0 : left > 0);
             return (
               <li key={id} className="flex flex-wrap items-center justify-between gap-3 py-4">
                 <div className="min-w-0">

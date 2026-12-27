@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useWallet } from "@solana/wallet-adapter-react";
 import { useCreateBox } from "@/hooks/use-create-box";
 
@@ -21,6 +21,11 @@ export function CreateBoxForm({ onCreated }: { onCreated?: () => void }) {
   const [unlock, setUnlock] = useState("");
   const [signature, setSignature] = useState("");
   const [failure, setFailure] = useState("");
+  const [minimumUnlock, setMinimumUnlock] = useState("");
+
+  useEffect(() => {
+    setMinimumUnlock(toLocal(Date.now() + 60_000));
+  }, []);
 
   async function submit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -65,12 +70,12 @@ export function CreateBoxForm({ onCreated }: { onCreated?: () => void }) {
 
         <div>
           <label htmlFor="unlock" className="text-sm font-semibold">Opens on</label>
-          <input id="unlock" required type="datetime-local" value={unlock} min={toLocal(Date.now() + 60_000)}
+          <input id="unlock" required type="datetime-local" value={unlock} min={minimumUnlock}
             onChange={(e) => setUnlock(e.target.value)} className={`${input} mt-2`} />
           <div className="mt-2 flex flex-wrap gap-2">
             {([["In 5 minutes", 5], ["Tomorrow", 1440], ["In a week", 10080]] as const).map(([text, mins]) => (
               <button key={text} type="button" className={chip}
-                onClick={() => setUnlock(toLocal(Date.now() + mins * 60_000))}>{text}</button>
+                onClick={() => setUnlock(minimumUnlock)}>{text}</button>
             ))}
           </div>
         </div>
